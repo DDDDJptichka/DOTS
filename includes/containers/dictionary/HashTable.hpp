@@ -1,10 +1,10 @@
 #pragma once
 
-#include <cstddef>
+#include <memory>
+#include <functional>
 
-#include "sequence/ListSequence.hpp"
-#include "sequence/ArraySequence.hpp"
-#include "sequence/IDictionary.hpp"
+#include "ArraySequence.hpp"
+#include "IDictionary.hpp"
 
 template <class TKey, class TElement> class HashTable : public IDictionary<TKey, TElement>{
 
@@ -40,7 +40,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
     public:
 
-        HashTable(size_t (*hash_function)(TKey), size_t bucket_count){
+        HashTable(size_t (*hash_function)(TKey) = [](TKey key){return std::hash<TKey>()(key);}, size_t bucket_count = 128){
 
             if (bucket_count == 0){
 
@@ -68,7 +68,26 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        TElement get(TKey key) const override{
+        TElement& get(TKey key) override{
+
+            size_t bucket_index = hash_function(key) % bucket_count;
+            size_t bucket_size = buckets[bucket_index].get_length();
+
+            for (size_t i = 0; i < bucket_size; ++i){
+
+                if (buckets[bucket_index][i].first == key){
+
+                    return buckets[bucket_index][i].second;
+
+                }
+
+            }
+
+            throw key_not_found("Key Not Found");
+
+        }
+
+        const TElement& get(TKey key) const override{
 
             size_t bucket_index = hash_function(key) % bucket_count;
             size_t bucket_size = buckets[bucket_index].get_length();
@@ -108,7 +127,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         void add(TKey key, TElement element) override{
 
-            if (contains_key(key) == 1){
+            if (contains_key(key)){
 
                 throw key_already_exists("Key Already Exists");
 
@@ -148,7 +167,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        ArraySequence<TKey> get_keys() const{
+        ArraySequence<TKey> get_keys() const override{
 
             ArraySequence<TKey> keys;
 
@@ -168,7 +187,14 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        TElement& operator[](TKey key){
+        void clear() override{
+
+            buckets = ArraySequence<ArraySequence<std::pair<TKey, TElement>>>(bucket_count);
+            count = 0;
+
+        }
+
+        TElement& operator[](TKey key) override{
 
             size_t bucket_index = hash_function(key) % bucket_count;
             size_t bucket_size = buckets[bucket_index].get_length();
@@ -196,6 +222,25 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
             ++count;
 
             return buckets[bucket_index][bucket_size].second;
+
+        }
+
+        const TElement& operator[](TKey key) const override{
+
+            size_t bucket_index = hash_function(key) % bucket_count;
+            size_t bucket_size = buckets[bucket_index].get_length();
+
+            for (size_t i = 0; i < bucket_size; ++i){
+
+                if (buckets[bucket_index][i].first == key){
+
+                    return buckets[bucket_index][i].second;
+
+                }
+
+            }
+
+            throw key_not_found("Key Not Found");
 
         }
 

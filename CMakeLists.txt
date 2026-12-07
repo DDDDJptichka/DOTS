@@ -11,7 +11,8 @@ add_executable(tests
     tests/ArraySequenceTests.cpp
     tests/DynamicArrayTests.cpp
     tests/LinkedListTests.cpp
-    tests/ListSequenceTests.cpp)
+    tests/ListSequenceTests.cpp
+    tests/HashTableTests.cpp)
 
 
 target_include_directories(tests PRIVATE
