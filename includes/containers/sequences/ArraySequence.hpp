@@ -277,7 +277,7 @@ template <class T> class ArraySequence : public Sequence<T>{
 
             for (size_t i = 0; i < seq_size; ++i){
 
-                res_sequence->set(i, sequence->get(i));
+                res_sequence->set(i + size, sequence->get(i));
 
             }
 

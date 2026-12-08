@@ -57,4 +57,10 @@ class Cell{
 
         }
 
+        bool operator==(const Cell& another){
+
+            return ((point.value() == another.point.value()) && (blocked == another.blocked));
+
+        }
+
 };

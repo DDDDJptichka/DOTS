@@ -11,15 +11,15 @@ class Position{
 
         Position(){}
 
-        Position(int x, int y) : x(x), y(y){}
+        Position(long long int x, long long int y) : x(x), y(y){}
 
-        int get_x() const{
+        long long int get_x() const{
 
             return x;
 
         }
 
-        int get_y() const{
+        long long int get_y() const{
 
             return y;
 

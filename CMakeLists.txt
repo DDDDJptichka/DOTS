@@ -15,12 +15,14 @@ add_executable(tests
     tests/HashTableTests.cpp
     tests/PlayerIdTests.cpp
     tests/PointTests.cpp
-    tests/CellTests.cpp)
+    tests/CellTests.cpp
+    tests/BoardTests.cpp)
 
 
 target_include_directories(tests PRIVATE
     includes
     includes/game
+    includes/game/board
     includes/containers
     includes/exceptions
     includes/containers/dictionary

@@ -18,4 +18,10 @@ class Point{
 
         }
 
+        bool operator==(const Point& another){
+
+            return (owner == another.owner);
+
+        }
+
 };
