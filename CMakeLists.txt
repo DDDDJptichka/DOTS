@@ -12,7 +12,10 @@ add_executable(tests
     tests/DynamicArrayTests.cpp
     tests/LinkedListTests.cpp
     tests/ListSequenceTests.cpp
-    tests/HashTableTests.cpp)
+    tests/HashTableTests.cpp
+    tests/PlayerIdTests.cpp
+    tests/PointTests.cpp
+    tests/CellTests.cpp)
 
 
 target_include_directories(tests PRIVATE
