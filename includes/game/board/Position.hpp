@@ -49,7 +49,7 @@ class Position{
 
         }
 
-        Position operator*(int scalar) const{
+        Position operator*(long long int scalar) const{
 
             return Position(x * scalar, y * scalar);
 

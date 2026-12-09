@@ -2,6 +2,7 @@
 
 #include <memory>
 #include <functional>
+#include <boost/container_hash/hash.hpp>
 
 #include "ArraySequence.hpp"
 #include "IDictionary.hpp"
@@ -40,7 +41,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
     public:
 
-        HashTable(size_t (*hash_function)(TKey) = [](TKey key){return std::hash<TKey>()(key);}, size_t bucket_count = 128){
+        HashTable(size_t (*hash_function)(TKey) = [](TKey key){return boost::hash<TKey>{}(key);}, size_t bucket_count = 128){
 
             if (bucket_count == 0){
 

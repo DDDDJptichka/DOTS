@@ -1,5 +1,7 @@
 #pragma once
 
+#include <boost/container_hash/hash.hpp>
+
 #include "HashTable.hpp"
 #include "Position.hpp"
 #include "Cell.hpp"
@@ -14,7 +16,12 @@ class Board{
 
         Board() : board([](Position pos) -> size_t{
             
-            return std::hash<long long int>{}(pos.get_x()) * 17 + std::hash<long long int>{}(pos.get_y());
+            size_t seed = 0;
+
+            boost::hash_combine(seed, pos.get_x());
+            boost::hash_combine(seed, pos.get_y());
+
+            return seed;
         
         }){}
 
