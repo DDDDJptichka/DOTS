@@ -5,6 +5,7 @@
 
 #include "HashTable.hpp"
 #include "IDictionary.hpp"
+#include "DictionaryError.hpp"
 
 static size_t int_hash(int key){
 
@@ -40,9 +41,9 @@ TEST(HashTableTest, Add){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
     EXPECT_EQ(table.get_count(), 3);
 
@@ -52,12 +53,28 @@ TEST(HashTableTest, Add){
 
 }
 
+TEST(HashTableTest, AddExistingKey){
+
+    HashTable<int, int> table(int_hash, 128);
+
+    ASSERT_TRUE(table.add(1, 10).has_value());
+
+    auto res = table.add(1, 100);
+
+    ASSERT_FALSE(res.has_value());
+    EXPECT_EQ(res.error(), DictionaryError::KEY_ALREADY_EXISTS);
+
+    EXPECT_EQ(table.get_count(), 1);
+    EXPECT_EQ(table.get(1), 10);
+
+}
+
 TEST(HashTableTest, ContainsKey){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
 
     EXPECT_TRUE(table.contains_key(1));
     EXPECT_TRUE(table.contains_key(2));
@@ -73,9 +90,9 @@ TEST(HashTableTest, EqualValues){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 10);
-    table.add(3, 10);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 10).has_value());
+    ASSERT_TRUE(table.add(3, 10).has_value());
 
     EXPECT_EQ(table.get_count(), 3);
 
@@ -89,7 +106,7 @@ TEST(HashTableTest, GetReference){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
+    ASSERT_TRUE(table.add(1, 10).has_value());
 
     int& value = table.get(1);
     value = 100;
@@ -103,7 +120,7 @@ TEST(HashTableTest, GetMissingKey){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
+    ASSERT_TRUE(table.add(1, 10).has_value());
 
     EXPECT_ANY_THROW(table.get(2));
 
@@ -116,7 +133,7 @@ TEST(HashTableTest, Operator){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
+    ASSERT_TRUE(table.add(1, 10).has_value());
 
     EXPECT_EQ(table[1], 10);
 
@@ -149,8 +166,8 @@ TEST(HashTableTest, ConstGet){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
 
     const HashTable<int, int>& const_table = table;
 
@@ -169,7 +186,7 @@ TEST(HashTableTest, ConstOperator){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
+    ASSERT_TRUE(table.add(1, 10).has_value());
 
     const HashTable<int, int>& const_table = table;
 
@@ -185,11 +202,11 @@ TEST(HashTableTest, Remove){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
-    table.remove(2);
+    ASSERT_TRUE(table.remove(2).has_value());
 
     EXPECT_EQ(table.get_count(), 2);
 
@@ -208,9 +225,12 @@ TEST(HashTableTest, RemoveMissingKey){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
+    ASSERT_TRUE(table.add(1, 10).has_value());
 
-    EXPECT_ANY_THROW(table.remove(2));
+    auto res = table.remove(2);
+
+    ASSERT_FALSE(res.has_value());
+    EXPECT_EQ(res.error(), DictionaryError::KEY_NOT_FOUND);
 
     EXPECT_EQ(table.get_count(), 1);
     EXPECT_EQ(table.get(1), 10);
@@ -221,13 +241,13 @@ TEST(HashTableTest, RemoveAllElements){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
-    table.remove(1);
-    table.remove(2);
-    table.remove(3);
+    ASSERT_TRUE(table.remove(1).has_value());
+    ASSERT_TRUE(table.remove(2).has_value());
+    ASSERT_TRUE(table.remove(3).has_value());
 
     EXPECT_EQ(table.get_count(), 0);
     EXPECT_EQ(table.get_keys().get_length(), 0);
@@ -242,10 +262,10 @@ TEST(HashTableTest, AddAfterRemove){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.remove(1);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.remove(1).has_value());
 
-    table.add(1, 100);
+    ASSERT_TRUE(table.add(1, 100).has_value());
 
     EXPECT_EQ(table.get_count(), 1);
     EXPECT_EQ(table.get(1), 100);
@@ -256,9 +276,9 @@ TEST(HashTableTest, Collisions){
 
     HashTable<int, int> table(collision_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
     EXPECT_EQ(table.get_count(), 3);
 
@@ -274,12 +294,12 @@ TEST(HashTableTest, RemoveWithCollisions){
 
     HashTable<int, int> table(collision_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
-    table.add(4, 40);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
+    ASSERT_TRUE(table.add(4, 40).has_value());
 
-    table.remove(2);
+    ASSERT_TRUE(table.remove(2).has_value());
 
     EXPECT_EQ(table.get_count(), 3);
 
@@ -289,8 +309,8 @@ TEST(HashTableTest, RemoveWithCollisions){
     EXPECT_EQ(table.get(3), 30);
     EXPECT_EQ(table.get(4), 40);
 
-    table.remove(1);
-    table.remove(4);
+    ASSERT_TRUE(table.remove(1).has_value());
+    ASSERT_TRUE(table.remove(4).has_value());
 
     EXPECT_EQ(table.get_count(), 1);
     EXPECT_EQ(table.get(3), 30);
@@ -301,13 +321,13 @@ TEST(HashTableTest, Rehash){
 
     HashTable<int, int> table(int_hash, 4);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
     EXPECT_EQ(table.get_capacity(), 4);
 
-    table.add(4, 40);
+    ASSERT_TRUE(table.add(4, 40).has_value());
 
     EXPECT_EQ(table.get_capacity(), 8);
     EXPECT_EQ(table.get_count(), 4);
@@ -347,7 +367,7 @@ TEST(HashTableTest, RehashWithCollisions){
 
     for (int i = 0; i < 100; ++i){
 
-        table.add(i, i * 10);
+        ASSERT_TRUE(table.add(i, i * 10).has_value());
 
     }
 
@@ -369,7 +389,7 @@ TEST(HashTableTest, ManyElements){
 
     for (int i = 0; i < 1000; ++i){
 
-        table.add(i, i * 10);
+        ASSERT_TRUE(table.add(i, i * 10).has_value());
 
     }
 
@@ -384,7 +404,7 @@ TEST(HashTableTest, ManyElements){
 
     for (int i = 0; i < 500; ++i){
 
-        table.remove(i);
+        ASSERT_TRUE(table.remove(i).has_value());
 
     }
 
@@ -409,9 +429,9 @@ TEST(HashTableTest, GetKeys){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
     ArraySequence<int> keys = table.get_keys();
 
@@ -453,11 +473,11 @@ TEST(HashTableTest, GetKeysAfterRemove){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
-    table.remove(2);
+    ASSERT_TRUE(table.remove(2).has_value());
 
     ArraySequence<int> keys = table.get_keys();
 
@@ -476,7 +496,7 @@ TEST(HashTableTest, GetKeysIndependence){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
+    ASSERT_TRUE(table.add(1, 10).has_value());
 
     ArraySequence<int> keys = table.get_keys();
 
@@ -495,9 +515,9 @@ TEST(HashTableTest, Clear){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
     table.clear();
 
@@ -514,12 +534,12 @@ TEST(HashTableTest, AddAfterClear){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
 
     table.clear();
 
-    table.add(3, 30);
+    ASSERT_TRUE(table.add(3, 30).has_value());
 
     EXPECT_EQ(table.get_count(), 1);
     EXPECT_EQ(table.get(3), 30);
@@ -533,13 +553,13 @@ TEST(HashTableTest, CopyConstructor){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
 
     HashTable<int, int> copy(table);
 
     copy[1] = 100;
-    copy.add(3, 30);
+    ASSERT_TRUE(copy.add(3, 30).has_value());
 
     EXPECT_EQ(table.get_count(), 2);
     EXPECT_EQ(copy.get_count(), 3);
@@ -556,10 +576,10 @@ TEST(HashTableTest, CopyAssignment){
     HashTable<int, int> table(int_hash, 128);
     HashTable<int, int> copy(collision_hash, 4);
 
-    table.add(1, 10);
-    table.add(2, 20);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
 
-    copy.add(3, 30);
+    ASSERT_TRUE(copy.add(3, 30).has_value());
 
     copy = table;
 
@@ -581,8 +601,8 @@ TEST(HashTableTest, SelfAssignment){
 
     HashTable<int, int> table(int_hash, 128);
 
-    table.add(1, 10);
-    table.add(2, 20);
+    ASSERT_TRUE(table.add(1, 10).has_value());
+    ASSERT_TRUE(table.add(2, 20).has_value());
 
     table = table;
 
@@ -596,8 +616,8 @@ TEST(HashTableTest, StringKeys){
 
     HashTable<std::string, int> table(string_hash, 128);
 
-    table.add("first", 10);
-    table.add("second", 20);
+    ASSERT_TRUE(table.add("first", 10).has_value());
+    ASSERT_TRUE(table.add("second", 20).has_value());
 
     EXPECT_EQ(table.get_count(), 2);
 
@@ -612,8 +632,8 @@ TEST(HashTableTest, StringValues){
 
     HashTable<int, std::string> table(int_hash, 128);
 
-    table.add(1, "red");
-    table.add(2, "blue");
+    ASSERT_TRUE(table.add(1, "red").has_value());
+    ASSERT_TRUE(table.add(2, "blue").has_value());
 
     EXPECT_EQ(table.get(1), "red");
     EXPECT_EQ(table.get(2), "blue");
@@ -634,7 +654,7 @@ TEST(HashTableTest, SequenceValues){
     seq.append(10);
     seq.append(20);
 
-    table.add(1, seq);
+    ASSERT_TRUE(table.add(1, seq).has_value());
 
     table.get(1).append(30);
 
@@ -653,8 +673,8 @@ TEST(HashTableTest, DictionaryInterface){
     std::unique_ptr<IDictionary<int, int>> dictionary =
         std::make_unique<HashTable<int, int>>(int_hash, 128);
 
-    dictionary->add(1, 10);
-    dictionary->add(2, 20);
+    ASSERT_TRUE(dictionary->add(1, 10).has_value());
+    ASSERT_TRUE(dictionary->add(2, 20).has_value());
 
     EXPECT_EQ(dictionary->get_count(), 2);
     EXPECT_EQ(dictionary->get(1), 10);
@@ -666,7 +686,7 @@ TEST(HashTableTest, DictionaryInterface){
 
     EXPECT_EQ(dictionary->get(1), 100);
 
-    dictionary->remove(1);
+    ASSERT_TRUE(dictionary->remove(1).has_value());
 
     EXPECT_FALSE(dictionary->contains_key(1));
     EXPECT_EQ(dictionary->get_count(), 1);

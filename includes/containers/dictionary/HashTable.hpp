@@ -3,6 +3,7 @@
 #include <memory>
 #include <functional>
 #include <boost/container_hash/hash.hpp>
+#include <expected>
 
 #include "ArraySequence.hpp"
 #include "IDictionary.hpp"
@@ -126,11 +127,11 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         }
 
-        void add(TKey key, TElement element) override{
+        [[nodiscard]] std::expected<void, DictionaryError> add(TKey key, TElement element) override{
 
             if (contains_key(key)){
 
-                throw key_already_exists("Key Already Exists");
+                return std::unexpected(DictionaryError::KEY_ALREADY_EXISTS);
 
             }
 
@@ -144,9 +145,11 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
             buckets[bucket_index].append(std::pair(key, element));
             ++count;
 
+            return {};
+
         }
 
-        void remove(TKey key) override{
+        [[nodiscard]] std::expected<void, DictionaryError> remove(TKey key) override{
 
             size_t bucket_index = hash_function(key) % bucket_count;
             size_t bucket_size = buckets[bucket_index].get_length();
@@ -158,13 +161,13 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
                     buckets[bucket_index].remove_at(i);
                     --count;
                     
-                    return;
+                    return {};
 
                 }
 
             }
 
-            throw key_not_found("Key Not Found");
+            return std::unexpected(DictionaryError::KEY_NOT_FOUND);
 
         }
 
@@ -228,20 +231,7 @@ template <class TKey, class TElement> class HashTable : public IDictionary<TKey,
 
         const TElement& operator[](TKey key) const override{
 
-            size_t bucket_index = hash_function(key) % bucket_count;
-            size_t bucket_size = buckets[bucket_index].get_length();
-
-            for (size_t i = 0; i < bucket_size; ++i){
-
-                if (buckets[bucket_index][i].first == key){
-
-                    return buckets[bucket_index][i].second;
-
-                }
-
-            }
-
-            throw key_not_found("Key Not Found");
+            return get(key);
 
         }
 
