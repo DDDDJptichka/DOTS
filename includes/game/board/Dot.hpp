@@ -2,7 +2,7 @@
 
 #include "PlayerId.hpp"
 
-class Point{
+class Dot{
 
     private:
 
@@ -10,7 +10,7 @@ class Point{
         
     public:
 
-        Point(PlayerId owner) : owner(owner){}
+        Dot(PlayerId owner) : owner(owner){}
 
         PlayerId get_owner() const {
 
@@ -18,7 +18,7 @@ class Point{
 
         }
 
-        bool operator==(const Point& another){
+        bool operator==(const Dot& another){
 
             return (owner == another.owner);
 

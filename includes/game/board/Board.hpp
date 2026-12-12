@@ -60,9 +60,9 @@ class Board{
 
         }
 
-        [[nodiscard]] std::expected<void, BoardError> make_move(const Position& pos, const Point& point){
+        [[nodiscard]] std::expected<void, BoardError> make_move(const Position& pos, const Dot& Dot){
 
-            auto res = board->add(pos, Cell(point));
+            auto res = board->add(pos, Cell(Dot));
 
             if (!res.has_value()){
 

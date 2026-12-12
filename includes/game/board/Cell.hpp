@@ -2,40 +2,40 @@
 
 #include <optional>
 
-#include "Point.hpp"
+#include "Dot.hpp"
 
 class Cell{
 
     private:
 
-        std::optional<Point> point;
+        std::optional<Dot> dot;
         bool blocked = false;
 
     public:
 
-        Cell(const std::optional<Point>& point = std::nullopt, bool blocked = false) : point(point), blocked(blocked){}
+        Cell(const std::optional<Dot>& dot = std::nullopt, bool blocked = false) : dot(dot), blocked(blocked){}
 
-        const std::optional<Point>& get_point() const{
+        const std::optional<Dot>& get_dot() const{
 
-            return point;
-
-        }
-
-        void set_point(const Point& p){
-
-            point = p;
+            return dot;
 
         }
 
-        void remove_point(){
+        void set_dot(const Dot& p){
 
-            point.reset();
+            dot = p;
 
         }
 
-        bool has_point() const{
+        void remove_dot(){
 
-            return point.has_value();
+            dot.reset();
+
+        }
+
+        bool has_dot() const{
+
+            return dot.has_value();
 
         }
 
@@ -59,7 +59,7 @@ class Cell{
 
         bool operator==(const Cell& another){
 
-            return ((point.value() == another.point.value()) && (blocked == another.blocked));
+            return ((dot.value() == another.dot.value()) && (blocked == another.blocked));
 
         }
 

@@ -62,19 +62,19 @@ TEST(BoardTest, MakeMove){
     Board board;
 
     Position pos(0, 0);
-    Point point(PlayerId::FIRST);
+    Dot dot(PlayerId::FIRST);
 
-    ASSERT_TRUE(board.make_move(pos, point).has_value());
+    ASSERT_TRUE(board.make_move(pos, dot).has_value());
 
     EXPECT_FALSE(board.is_free(pos));
 
     auto cell = board.get_cell(pos);
 
     ASSERT_TRUE(cell.has_value());
-    ASSERT_TRUE(cell->has_point());
+    ASSERT_TRUE(cell->has_dot());
 
     EXPECT_FALSE(cell->is_blocked());
-    EXPECT_EQ(cell->get_point().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell->get_dot().value().get_owner(), PlayerId::FIRST);
 
 }
 
@@ -83,19 +83,19 @@ TEST(BoardTest, MakeMoveSecondPlayer){
     Board board;
 
     Position pos(1, 1);
-    Point point(PlayerId::SECOND);
+    Dot dot(PlayerId::SECOND);
 
-    ASSERT_TRUE(board.make_move(pos, point).has_value());
+    ASSERT_TRUE(board.make_move(pos, dot).has_value());
 
     EXPECT_FALSE(board.is_free(pos));
 
     auto cell = board.get_cell(pos);
 
     ASSERT_TRUE(cell.has_value());
-    ASSERT_TRUE(cell->has_point());
+    ASSERT_TRUE(cell->has_dot());
 
     EXPECT_FALSE(cell->is_blocked());
-    EXPECT_EQ(cell->get_point().value().get_owner(), PlayerId::SECOND);
+    EXPECT_EQ(cell->get_dot().value().get_owner(), PlayerId::SECOND);
 
 }
 
@@ -105,9 +105,9 @@ TEST(BoardTest, MakeMoveOccupiedPosition){
 
     Position pos(0, 0);
 
-    ASSERT_TRUE(board.make_move(pos, Point(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(pos, Dot(PlayerId::FIRST)).has_value());
 
-    auto res = board.make_move(pos, Point(PlayerId::SECOND));
+    auto res = board.make_move(pos, Dot(PlayerId::SECOND));
 
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error(), BoardError::POSITION_NOT_FREE);
@@ -115,9 +115,9 @@ TEST(BoardTest, MakeMoveOccupiedPosition){
     auto cell = board.get_cell(pos);
 
     ASSERT_TRUE(cell.has_value());
-    ASSERT_TRUE(cell->has_point());
+    ASSERT_TRUE(cell->has_dot());
 
-    EXPECT_EQ(cell->get_point().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell->get_dot().value().get_owner(), PlayerId::FIRST);
 
 }
 
@@ -126,11 +126,11 @@ TEST(BoardTest, RepeatedMove){
     Board board;
 
     Position pos(0, 0);
-    Point point(PlayerId::FIRST);
+    Dot dot(PlayerId::FIRST);
 
-    ASSERT_TRUE(board.make_move(pos, point).has_value());
+    ASSERT_TRUE(board.make_move(pos, dot).has_value());
 
-    auto res = board.make_move(pos, point);
+    auto res = board.make_move(pos, dot);
 
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error(), BoardError::POSITION_NOT_FREE);
@@ -143,9 +143,9 @@ TEST(BoardTest, MultipleMoves){
 
     Board board;
 
-    ASSERT_TRUE(board.make_move(Position(0, 0), Point(PlayerId::FIRST)).has_value());
-    ASSERT_TRUE(board.make_move(Position(1, 0), Point(PlayerId::SECOND)).has_value());
-    ASSERT_TRUE(board.make_move(Position(1, 1), Point(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 1), Dot(PlayerId::FIRST)).has_value());
 
     EXPECT_FALSE(board.is_free(Position(0, 0)));
     EXPECT_FALSE(board.is_free(Position(1, 0)));
@@ -161,13 +161,13 @@ TEST(BoardTest, MultipleMoves){
     ASSERT_TRUE(second.has_value());
     ASSERT_TRUE(third.has_value());
 
-    ASSERT_TRUE(first->has_point());
-    ASSERT_TRUE(second->has_point());
-    ASSERT_TRUE(third->has_point());
+    ASSERT_TRUE(first->has_dot());
+    ASSERT_TRUE(second->has_dot());
+    ASSERT_TRUE(third->has_dot());
 
-    EXPECT_EQ(first->get_point().value().get_owner(), PlayerId::FIRST);
-    EXPECT_EQ(second->get_point().value().get_owner(), PlayerId::SECOND);
-    EXPECT_EQ(third->get_point().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(first->get_dot().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(second->get_dot().value().get_owner(), PlayerId::SECOND);
+    EXPECT_EQ(third->get_dot().value().get_owner(), PlayerId::FIRST);
 
 }
 
@@ -175,7 +175,7 @@ TEST(BoardTest, FreeNeighboursAfterMove){
 
     Board board;
 
-    ASSERT_TRUE(board.make_move(Position(0, 0), Point(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
 
     int dirs[8][2] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
 
@@ -196,7 +196,7 @@ TEST(BoardTest, MoveNegativePosition){
 
     Position pos(-100, -200);
 
-    ASSERT_TRUE(board.make_move(pos, Point(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(pos, Dot(PlayerId::FIRST)).has_value());
 
     EXPECT_FALSE(board.is_free(pos));
     EXPECT_TRUE(board.is_free(Position(100, 200)));
@@ -204,9 +204,9 @@ TEST(BoardTest, MoveNegativePosition){
     auto cell = board.get_cell(pos);
 
     ASSERT_TRUE(cell.has_value());
-    ASSERT_TRUE(cell->has_point());
+    ASSERT_TRUE(cell->has_dot());
 
-    EXPECT_EQ(cell->get_point().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell->get_dot().value().get_owner(), PlayerId::FIRST);
 
 }
 
@@ -217,8 +217,8 @@ TEST(BoardTest, MoveDistantPositions){
     Position first(10000000000LL, 10000000000LL);
     Position second(-10000000000LL, -10000000000LL);
 
-    ASSERT_TRUE(board.make_move(first, Point(PlayerId::FIRST)).has_value());
-    ASSERT_TRUE(board.make_move(second, Point(PlayerId::SECOND)).has_value());
+    ASSERT_TRUE(board.make_move(first, Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(second, Dot(PlayerId::SECOND)).has_value());
 
     EXPECT_FALSE(board.is_free(first));
     EXPECT_FALSE(board.is_free(second));
@@ -231,11 +231,11 @@ TEST(BoardTest, MoveDistantPositions){
     ASSERT_TRUE(first_cell.has_value());
     ASSERT_TRUE(second_cell.has_value());
 
-    ASSERT_TRUE(first_cell->has_point());
-    ASSERT_TRUE(second_cell->has_point());
+    ASSERT_TRUE(first_cell->has_dot());
+    ASSERT_TRUE(second_cell->has_dot());
 
-    EXPECT_EQ(first_cell->get_point().value().get_owner(), PlayerId::FIRST);
-    EXPECT_EQ(second_cell->get_point().value().get_owner(), PlayerId::SECOND);
+    EXPECT_EQ(first_cell->get_dot().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(second_cell->get_dot().value().get_owner(), PlayerId::SECOND);
 
 }
 
@@ -245,22 +245,22 @@ TEST(BoardTest, GetCellIndependence){
 
     Position pos(0, 0);
 
-    ASSERT_TRUE(board.make_move(pos, Point(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(pos, Dot(PlayerId::FIRST)).has_value());
 
     auto cell = board.get_cell(pos);
 
     ASSERT_TRUE(cell.has_value());
 
-    cell->remove_point();
+    cell->remove_dot();
     cell->block();
 
     auto original = board.get_cell(pos);
 
     ASSERT_TRUE(original.has_value());
-    ASSERT_TRUE(original->has_point());
+    ASSERT_TRUE(original->has_dot());
 
     EXPECT_FALSE(original->is_blocked());
-    EXPECT_EQ(original->get_point().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(original->get_dot().value().get_owner(), PlayerId::FIRST);
 
 }
 
@@ -270,7 +270,7 @@ TEST(BoardTest, ConstBoardAfterMove){
 
     Position pos(0, 0);
 
-    ASSERT_TRUE(board.make_move(pos, Point(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(pos, Dot(PlayerId::FIRST)).has_value());
 
     const Board& const_board = board;
 
@@ -280,9 +280,9 @@ TEST(BoardTest, ConstBoardAfterMove){
     auto cell = const_board.get_cell(pos);
 
     ASSERT_TRUE(cell.has_value());
-    ASSERT_TRUE(cell->has_point());
+    ASSERT_TRUE(cell->has_dot());
 
-    EXPECT_EQ(cell->get_point().value().get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell->get_dot().value().get_owner(), PlayerId::FIRST);
 
 }
 
@@ -292,7 +292,7 @@ TEST(BoardTest, ManyMoves){
 
     for (int i = 0; i < 1000; ++i){
 
-        ASSERT_TRUE(board.make_move(Position(i, i), Point(PlayerId::FIRST)).has_value());
+        ASSERT_TRUE(board.make_move(Position(i, i), Dot(PlayerId::FIRST)).has_value());
 
     }
 
@@ -303,9 +303,9 @@ TEST(BoardTest, ManyMoves){
         auto cell = board.get_cell(Position(i, i));
 
         ASSERT_TRUE(cell.has_value());
-        ASSERT_TRUE(cell->has_point());
+        ASSERT_TRUE(cell->has_dot());
 
-        EXPECT_EQ(cell->get_point().value().get_owner(), PlayerId::FIRST);
+        EXPECT_EQ(cell->get_dot().value().get_owner(), PlayerId::FIRST);
 
     }
 

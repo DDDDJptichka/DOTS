@@ -14,7 +14,7 @@ add_executable(tests
     tests/ListSequenceTests.cpp
     tests/HashTableTests.cpp
     tests/PlayerIdTests.cpp
-    tests/PointTests.cpp
+    tests/DotTests.cpp
     tests/CellTests.cpp
     tests/BoardTests.cpp)
 

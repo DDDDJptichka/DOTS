@@ -7,32 +7,32 @@ TEST(CellTest, DefaultConstructor){
 
     Cell cell;
 
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
-    EXPECT_FALSE(cell.get_point().has_value());
+    EXPECT_FALSE(cell.get_dot().has_value());
 
 }
 
-TEST(CellTest, FirstPlayerPoint){
+TEST(CellTest, FirstPlayerDot){
 
-    Cell cell(Point(PlayerId::FIRST));
+    Cell cell(Dot(PlayerId::FIRST));
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::FIRST);
 
 }
 
-TEST(CellTest, SecondPlayerPoint){
+TEST(CellTest, SecondPlayerDot){
 
-    Cell cell(Point(PlayerId::SECOND));
+    Cell cell(Dot(PlayerId::SECOND));
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::SECOND);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::SECOND);
 
 }
 
@@ -40,30 +40,30 @@ TEST(CellTest, BlockedEmptyCell){
 
     Cell cell(std::nullopt, true);
 
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
 }
 
-TEST(CellTest, BlockedFirstPlayerPoint){
+TEST(CellTest, BlockedFirstPlayerDot){
 
-    Cell cell(Point(PlayerId::FIRST), true);
+    Cell cell(Dot(PlayerId::FIRST), true);
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::FIRST);
 
 }
 
-TEST(CellTest, BlockedSecondPlayerPoint){
+TEST(CellTest, BlockedSecondPlayerDot){
 
-    Cell cell(Point(PlayerId::SECOND), true);
+    Cell cell(Dot(PlayerId::SECOND), true);
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::SECOND);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::SECOND);
 
 }
 
@@ -74,20 +74,20 @@ TEST(CellTest, BlockEmptyCell){
     cell.block();
 
     EXPECT_TRUE(cell.is_blocked());
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
 
 }
 
 TEST(CellTest, BlockOccupiedCell){
 
-    Cell cell(Point(PlayerId::FIRST));
+    Cell cell(Dot(PlayerId::FIRST));
 
     cell.block();
 
     EXPECT_TRUE(cell.is_blocked());
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::FIRST);
 
 }
 
@@ -98,20 +98,20 @@ TEST(CellTest, UnblockEmptyCell){
     cell.unblock();
 
     EXPECT_FALSE(cell.is_blocked());
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
 
 }
 
 TEST(CellTest, UnblockOccupiedCell){
 
-    Cell cell(Point(PlayerId::SECOND), true);
+    Cell cell(Dot(PlayerId::SECOND), true);
 
     cell.unblock();
 
     EXPECT_FALSE(cell.is_blocked());
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::SECOND);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::SECOND);
 
 }
 
@@ -137,131 +137,131 @@ TEST(CellTest, RepeatedUnblock){
 
 }
 
-TEST(CellTest, SetPoint){
+TEST(CellTest, SetDot){
 
     Cell cell;
 
-    cell.set_point(Point(PlayerId::FIRST));
+    cell.set_dot(Dot(PlayerId::FIRST));
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::FIRST);
 
 }
 
-TEST(CellTest, SetPointInBlockedCell){
+TEST(CellTest, SetDotInBlockedCell){
 
     Cell cell(std::nullopt, true);
 
-    cell.set_point(Point(PlayerId::FIRST));
+    cell.set_dot(Dot(PlayerId::FIRST));
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::FIRST);
 
 }
 
-TEST(CellTest, ReplacePoint){
+TEST(CellTest, ReplaceDot){
 
-    Cell cell(Point(PlayerId::FIRST));
+    Cell cell(Dot(PlayerId::FIRST));
 
-    cell.set_point(Point(PlayerId::SECOND));
+    cell.set_dot(Dot(PlayerId::SECOND));
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::SECOND);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::SECOND);
 
 }
 
-TEST(CellTest, RemovePoint){
+TEST(CellTest, RemoveDot){
 
-    Cell cell(Point(PlayerId::FIRST));
+    Cell cell(Dot(PlayerId::FIRST));
 
-    cell.remove_point();
+    cell.remove_dot();
 
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
-    EXPECT_FALSE(cell.get_point().has_value());
+    EXPECT_FALSE(cell.get_dot().has_value());
 
 }
 
-TEST(CellTest, RemovePointFromBlockedCell){
+TEST(CellTest, RemoveDotFromBlockedCell){
 
-    Cell cell(Point(PlayerId::FIRST), true);
+    Cell cell(Dot(PlayerId::FIRST), true);
 
-    cell.remove_point();
+    cell.remove_dot();
 
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
 }
 
-TEST(CellTest, RemovePointFromEmptyCell){
+TEST(CellTest, RemoveDotFromEmptyCell){
 
     Cell cell;
 
-    cell.remove_point();
+    cell.remove_dot();
 
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
 }
 
 TEST(CellTest, CopyConstructor){
 
-    Cell cell(Point(PlayerId::FIRST), true);
+    Cell cell(Dot(PlayerId::FIRST), true);
     Cell copy(cell);
 
-    ASSERT_TRUE(copy.has_point());
+    ASSERT_TRUE(copy.has_dot());
     EXPECT_TRUE(copy.is_blocked());
 
-    EXPECT_EQ(copy.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(copy.get_dot()->get_owner(), PlayerId::FIRST);
 
-    copy.remove_point();
+    copy.remove_dot();
     copy.unblock();
 
-    EXPECT_TRUE(cell.has_point());
+    EXPECT_TRUE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
-    EXPECT_FALSE(copy.has_point());
+    EXPECT_FALSE(copy.has_dot());
     EXPECT_FALSE(copy.is_blocked());
 
 }
 
 TEST(CellTest, CopyAssignment){
 
-    Cell cell(Point(PlayerId::FIRST), true);
-    Cell copy(Point(PlayerId::SECOND));
+    Cell cell(Dot(PlayerId::FIRST), true);
+    Cell copy(Dot(PlayerId::SECOND));
 
     copy = cell;
 
-    ASSERT_TRUE(copy.has_point());
+    ASSERT_TRUE(copy.has_dot());
     EXPECT_TRUE(copy.is_blocked());
 
-    EXPECT_EQ(copy.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(copy.get_dot()->get_owner(), PlayerId::FIRST);
 
-    copy.remove_point();
+    copy.remove_dot();
     copy.unblock();
 
-    EXPECT_TRUE(cell.has_point());
+    EXPECT_TRUE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
-    EXPECT_FALSE(copy.has_point());
+    EXPECT_FALSE(copy.has_dot());
     EXPECT_FALSE(copy.is_blocked());
 
 }
 
 TEST(CellTest, ConstCell){
 
-    const Cell cell(Point(PlayerId::FIRST), true);
+    const Cell cell(Dot(PlayerId::FIRST), true);
 
-    ASSERT_TRUE(cell.has_point());
+    ASSERT_TRUE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
-    EXPECT_EQ(cell.get_point()->get_owner(), PlayerId::FIRST);
+    EXPECT_EQ(cell.get_dot()->get_owner(), PlayerId::FIRST);
 
 }
 
@@ -269,24 +269,24 @@ TEST(CellTest, StateChanges){
 
     Cell cell;
 
-    cell.set_point(Point(PlayerId::FIRST));
+    cell.set_dot(Dot(PlayerId::FIRST));
 
-    EXPECT_TRUE(cell.has_point());
+    EXPECT_TRUE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
     cell.block();
 
-    EXPECT_TRUE(cell.has_point());
+    EXPECT_TRUE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
-    cell.remove_point();
+    cell.remove_dot();
 
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
     EXPECT_TRUE(cell.is_blocked());
 
     cell.unblock();
 
-    EXPECT_FALSE(cell.has_point());
+    EXPECT_FALSE(cell.has_dot());
     EXPECT_FALSE(cell.is_blocked());
 
 }
