@@ -90,4 +90,16 @@ class Board{
 
         }
 
+        std::optional<NeighbourCount> get_adjacent_dot_count(const Position& pos) const{
+
+            if (!possible_moves->contains_key(pos)){
+
+                return std::nullopt;
+
+            }
+
+            return possible_moves->get(pos);
+
+        }
+
 };

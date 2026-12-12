@@ -312,3 +312,181 @@ TEST(BoardTest, ManyMoves){
     EXPECT_TRUE(board.is_free(Position(1000, 1000)));
 
 }
+
+TEST(BoardTest, AdjancentCountOfEmptyBoard){
+
+    Board board;
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 0)).has_value());
+
+}
+
+TEST(BoardTest, AdjancentCountOfOneNeighbour){
+
+    Board board;
+
+    (void)board.make_move(Position(0, 0), Dot(PlayerId::FIRST));
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, 1)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, -1)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(1, 0)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(-1, 0)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(1, 1)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(1, -1)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(-1, 1)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(-1, -1)).value(), 1);
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 0)).has_value());
+
+}
+
+TEST(BoardTest, AdjacentCountOfTwoNeighbours){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, 1)).value(), 2);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(1, 1)).value(), 2);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, -1)).value(), 2);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(1, -1)).value(), 2);
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(-1, 0)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(2, 0)).value(), 1);
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 0)).has_value());
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(1, 0)).has_value());
+
+}
+
+TEST(BoardTest, AdjacentCountOfThreeNeighbours){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+    ASSERT_TRUE(board.make_move(Position(0, 1), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(1, 1)).value(), 3);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(-1, 0)).value(), 2);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(2, 0)).value(), 1);
+
+}
+
+TEST(BoardTest, AdjacentCountOfEightNeighbours){
+
+    Board board;
+
+    int dirs[8][2] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
+
+    for (const auto& dir : dirs){
+
+        ASSERT_TRUE(board.make_move(Position(dir[0], dir[1]), Dot(PlayerId::FIRST)).has_value());
+
+    }
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, 0)).value(), 8);
+
+}
+
+TEST(BoardTest, AdjacentCountAfterOccupation){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(-1, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, 0)).value(), 2);
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 0)).has_value());
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, 1)).value(), 3);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, -1)).value(), 3);
+
+}
+
+TEST(BoardTest, AdjacentCountOfDistantPosition){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(2, 0)).has_value());
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 2)).has_value());
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(2, 2)).has_value());
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(100, 100)).has_value());
+
+}
+
+TEST(BoardTest, AdjacentCountOfDistantDots){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(100, 100), Dot(PlayerId::SECOND)).has_value());
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(0, 1)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(1, 1)).value(), 1);
+
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(100, 101)).value(), 1);
+    EXPECT_EQ(board.get_adjacent_dot_count(Position(101, 101)).value(), 1);
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(50, 50)).has_value());
+
+}
+
+TEST(BoardTest, AdjacentCountAfterInvalidMove){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    auto res = board.make_move(Position(0, 0), Dot(PlayerId::SECOND));
+
+    ASSERT_FALSE(res.has_value());
+    EXPECT_EQ(res.error(), BoardError::POSITION_NOT_FREE);
+
+    int dirs[8][2] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
+
+    for (const auto& dir : dirs){
+
+        EXPECT_EQ(board.get_adjacent_dot_count(Position(dir[0], dir[1])).value(), 1);
+
+    }
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 0)).has_value());
+
+}
+
+TEST(BoardTest, AdjacentCountOfOccupiedNeighbours){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+    ASSERT_TRUE(board.make_move(Position(0, 1), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 0)).has_value());
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(1, 0)).has_value());
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(0, 1)).has_value());
+
+}
+
+TEST(BoardTest, AdjacentCountConstBoard){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    const Board& const_board = board;
+
+    EXPECT_EQ(const_board.get_adjacent_dot_count(Position(1, 1)).value(), 1);
+
+    EXPECT_FALSE(const_board.get_adjacent_dot_count(Position(0, 0)).has_value());
+    EXPECT_FALSE(const_board.get_adjacent_dot_count(Position(5, 5)).has_value());
+
+}
