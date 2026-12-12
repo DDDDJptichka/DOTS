@@ -102,4 +102,22 @@ class Board{
 
         }
 
+        ArraySequence<Position> get_possible_moves() const{
+
+            return possible_moves->get_keys();
+
+        }
+
+        bool has_dot(const Position& pos) const{
+
+            return (board->contains_key(pos) && board->get(pos).has_dot());
+
+        }
+
+        bool is_blocked(const Position& pos) const{
+
+            return (board->contains_key(pos) && board->get(pos).is_blocked());
+
+        }
+
 };

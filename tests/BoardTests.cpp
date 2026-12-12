@@ -325,7 +325,7 @@ TEST(BoardTest, AdjancentCountOfOneNeighbour){
 
     Board board;
 
-    (void)board.make_move(Position(0, 0), Dot(PlayerId::FIRST));
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
 
     EXPECT_EQ(board.get_adjacent_dot_count(Position(0, 1)).value(), 1);
     EXPECT_EQ(board.get_adjacent_dot_count(Position(0, -1)).value(), 1);
@@ -488,5 +488,282 @@ TEST(BoardTest, AdjacentCountConstBoard){
 
     EXPECT_FALSE(const_board.get_adjacent_dot_count(Position(0, 0)).has_value());
     EXPECT_FALSE(const_board.get_adjacent_dot_count(Position(5, 5)).has_value());
+
+}
+
+TEST(BoardTest, PossibleMovesOfEmptyBoard){
+
+    Board board;
+
+    EXPECT_EQ(board.get_possible_moves().get_length(), 0);
+
+}
+
+TEST(BoardTest, PossibleMovesAfterOneMove){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    ArraySequence<Position> moves = board.get_possible_moves();
+
+    EXPECT_EQ(moves.get_length(), 8);
+
+    for (size_t i = 0; i < moves.get_length(); ++i){
+
+        EXPECT_TRUE(board.is_free(moves[i]));
+        EXPECT_EQ(board.get_adjacent_dot_count(moves[i]).value_or(0), 1);
+
+    }
+
+}
+
+TEST(BoardTest, PossibleMovesAfterTwoAdjacentMoves){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+
+    ArraySequence<Position> moves = board.get_possible_moves();
+
+    EXPECT_EQ(moves.get_length(), 10);
+
+    for (size_t i = 0; i < moves.get_length(); ++i){
+
+        EXPECT_TRUE(board.is_free(moves[i]));
+
+    }
+
+}
+
+TEST(BoardTest, PossibleMovesAfterTwoDistantMoves){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(100, 100), Dot(PlayerId::SECOND)).has_value());
+
+    EXPECT_EQ(board.get_possible_moves().get_length(), 16);
+
+}
+
+TEST(BoardTest, PossibleMovesWithoutDuplicates){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+
+    ArraySequence<Position> moves = board.get_possible_moves();
+
+    for (size_t i = 0; i < moves.get_length(); ++i){
+
+        for (size_t j = i + 1; j < moves.get_length(); ++j){
+
+            EXPECT_FALSE(moves[i] == moves[j]);
+
+        }
+
+    }
+
+}
+
+TEST(BoardTest, PossibleMovesAfterInvalidMove){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    auto res = board.make_move(Position(0, 0), Dot(PlayerId::SECOND));
+
+    ASSERT_FALSE(res.has_value());
+    EXPECT_EQ(res.error(), BoardError::POSITION_NOT_FREE);
+
+    EXPECT_EQ(board.get_possible_moves().get_length(), 8);
+
+}
+
+TEST(BoardTest, PossibleMovesIndependence){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    ArraySequence<Position> moves = board.get_possible_moves();
+
+    moves.append(Position(100, 100));
+    moves.remove_at(0);
+
+    EXPECT_EQ(board.get_possible_moves().get_length(), 8);
+    EXPECT_FALSE(board.get_adjacent_dot_count(Position(100, 100)).has_value());
+
+    ArraySequence<Position> original = board.get_possible_moves();
+
+    for (size_t i = 0; i < original.get_length(); ++i){
+
+        EXPECT_FALSE(original[i] == Position(100, 100));
+
+    }
+
+}
+
+TEST(BoardTest, PossibleMovesContainsAllNeighbours){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    ArraySequence<Position> moves = board.get_possible_moves();
+
+    int dirs[8][2] = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {-1, 1}, {1, -1}, {-1, -1}};
+
+    ASSERT_EQ(moves.get_length(), 8);
+
+    for (const auto& dir : dirs){
+
+        bool found = false;
+
+        for (size_t i = 0; i < moves.get_length(); ++i){
+
+            if (moves[i] == Position(dir[0], dir[1])){
+
+                found = true;
+                break;
+
+            }
+
+        }
+
+        EXPECT_TRUE(found);
+
+    }
+
+}
+
+TEST(BoardTest, HasDotOnEmptyBoard){
+
+    Board board;
+
+    EXPECT_FALSE(board.has_dot(Position(0, 0)));
+    EXPECT_FALSE(board.has_dot(Position(1, 1)));
+    EXPECT_FALSE(board.has_dot(Position(-1, -1)));
+
+}
+
+TEST(BoardTest, HasDotAfterMove){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_TRUE(board.has_dot(Position(0, 0)));
+
+    EXPECT_FALSE(board.has_dot(Position(0, 1)));
+    EXPECT_FALSE(board.has_dot(Position(1, 0)));
+    EXPECT_FALSE(board.has_dot(Position(1, 1)));
+
+}
+
+TEST(BoardTest, HasDotsOfDifferentPlayers){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 1), Dot(PlayerId::SECOND)).has_value());
+
+    EXPECT_TRUE(board.has_dot(Position(0, 0)));
+    EXPECT_TRUE(board.has_dot(Position(1, 1)));
+
+    EXPECT_FALSE(board.has_dot(Position(0, 1)));
+    EXPECT_FALSE(board.has_dot(Position(1, 0)));
+
+}
+
+TEST(BoardTest, HasDotOnNegativePosition){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(-10, -20), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_TRUE(board.has_dot(Position(-10, -20)));
+    EXPECT_FALSE(board.has_dot(Position(10, 20)));
+
+}
+
+TEST(BoardTest, HasDotAfterInvalidMove){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    auto res = board.make_move(Position(0, 0), Dot(PlayerId::SECOND));
+
+    ASSERT_FALSE(res.has_value());
+
+    EXPECT_TRUE(board.has_dot(Position(0, 0)));
+
+}
+
+TEST(BoardTest, HasDotConstBoard){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    const Board& const_board = board;
+
+    EXPECT_TRUE(const_board.has_dot(Position(0, 0)));
+    EXPECT_FALSE(const_board.has_dot(Position(1, 1)));
+
+}
+
+TEST(BoardTest, IsBlockedOnEmptyBoard){
+
+    Board board;
+
+    EXPECT_FALSE(board.is_blocked(Position(0, 0)));
+    EXPECT_FALSE(board.is_blocked(Position(1, 1)));
+    EXPECT_FALSE(board.is_blocked(Position(-1, -1)));
+
+}
+
+TEST(BoardTest, IsBlockedAfterMove){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_FALSE(board.is_blocked(Position(0, 0)));
+
+    EXPECT_FALSE(board.is_blocked(Position(0, 1)));
+    EXPECT_FALSE(board.is_blocked(Position(1, 0)));
+
+}
+
+TEST(BoardTest, IsBlockedAfterMultipleMoves){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 0), Dot(PlayerId::SECOND)).has_value());
+    ASSERT_TRUE(board.make_move(Position(1, 1), Dot(PlayerId::FIRST)).has_value());
+
+    EXPECT_FALSE(board.is_blocked(Position(0, 0)));
+    EXPECT_FALSE(board.is_blocked(Position(1, 0)));
+    EXPECT_FALSE(board.is_blocked(Position(1, 1)));
+
+}
+
+TEST(BoardTest, IsBlockedConstBoard){
+
+    Board board;
+
+    ASSERT_TRUE(board.make_move(Position(0, 0), Dot(PlayerId::FIRST)).has_value());
+
+    const Board& const_board = board;
+
+    EXPECT_FALSE(const_board.is_blocked(Position(0, 0)));
+    EXPECT_FALSE(const_board.is_blocked(Position(1, 1)));
 
 }
